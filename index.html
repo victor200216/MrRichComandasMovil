@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#FF7A00">
+    <meta name="description" content="Comandas de Mr. Rich en el celular, sin papel.">
+    <title>Comandas Mr. Rich</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        :root {
+            --naranja: #FF7A00; --naranja-osc: #E06A00; --naranja-claro: #FFF2E6;
+            --texto: #1A1A2E; --gris: #6B7280; --linea: #E5E7EB; --fondo: #F6F7F9;
+            --verde: #1F8044; --verde-claro: #E8F5EC; --rojo: #C62828;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; min-height: 100%; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+               background: var(--fondo); color: var(--texto); font-size: 16px; }
+        button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+        input { font: inherit; }
+        .oculto { display: none !important; }
+
+        .barra { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px;
+                 padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+                 background: var(--naranja); color: #fff; min-height: 60px; }
+        .barra img { width: 36px; height: 36px; border-radius: 50%; background: #fff; object-fit: contain; }
+        .barra h1 { flex: 1; margin: 0; font-size: 19px; font-weight: 700; }
+        .btn-barra { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px;
+                     background: rgba(255,255,255,.2); color: #fff; font-weight: 700; font-size: 15px; }
+
+        main { padding: 14px; padding-bottom: 120px; max-width: 640px; margin: 0 auto; }
+        .subtitulo { font-size: 15px; margin: 6px 2px 12px; color: var(--gris); font-weight: 600; }
+
+        .btn-grande { width: 100%; min-height: 56px; border-radius: 14px; background: var(--naranja); color: #fff;
+                      font-size: 18px; font-weight: 700; }
+        .btn-grande:active { background: var(--naranja-osc); }
+        .btn-sec { width: 100%; min-height: 50px; margin-top: 10px; border-radius: 14px; background: #fff;
+                   border: 1.5px solid var(--linea); font-weight: 700; }
+        .btn-verde { background: var(--verde); }
+        .btn-peligro { color: var(--rojo); border-color: #F3C4C4; }
+
+        /* Inicio */
+        .pestanas { display: flex; gap: 8px; margin: 16px 0 10px; }
+        .pestana { flex: 1; height: 42px; border-radius: 21px; background: #fff; border: 1.5px solid var(--linea);
+                   font-weight: 700; font-size: 15px; }
+        .pestana.activa { background: var(--texto); border-color: var(--texto); color: #fff; }
+        .comanda { width: 100%; text-align: left; display: block; background: #fff; border-radius: 14px;
+                   padding: 14px; margin-bottom: 10px; border-left: 6px solid var(--naranja); }
+        .comanda.entregado { border-left-color: var(--verde); opacity: .8; }
+        .comanda .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .comanda .donde { font-size: 18px; font-weight: 800; }
+        .comanda .meta { color: var(--gris); font-size: 14px; margin-top: 4px; }
+        .estado { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 12px;
+                  background: var(--naranja-claro); color: var(--naranja-osc); white-space: nowrap; }
+        .estado.entregado { background: var(--verde-claro); color: var(--verde); }
+        .vacio { text-align: center; color: var(--gris); padding: 30px 10px; line-height: 1.5; }
+
+        /* Mesas */
+        .mesas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .mesa { height: 82px; border-radius: 16px; background: #fff; border: 2px solid var(--linea);
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+        .mesa b { font-size: 26px; line-height: 1; }
+        .mesa span { font-size: 12px; color: var(--gris); }
+        .mesa.con-pedido { border-color: var(--naranja); background: var(--naranja-claro); }
+        .mesa.con-pedido span { color: var(--naranja-osc); font-weight: 700; }
+        .para-llevar { width: 100%; min-height: 58px; margin-top: 14px; border-radius: 16px; background: var(--texto);
+                       color: #fff; font-size: 17px; font-weight: 700; }
+
+        /* Productos */
+        .categorias { position: sticky; top: 60px; z-index: 5; display: flex; gap: 8px; overflow-x: auto;
+                      margin: -14px -14px 12px; padding: 12px 14px; background: var(--fondo); scrollbar-width: none; }
+        .categorias::-webkit-scrollbar { display: none; }
+        .chip { flex: 0 0 auto; height: 40px; padding: 0 16px; border-radius: 20px; background: #fff;
+                border: 1.5px solid var(--linea); font-size: 15px; font-weight: 700; white-space: nowrap; }
+        .chip.activo { background: var(--texto); border-color: var(--texto); color: #fff; }
+        .producto { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px;
+                    background: #fff; border-radius: 14px; border: 2px solid transparent; }
+        .producto.elegido { border-color: var(--naranja); }
+        .producto .info { flex: 1; min-width: 0; }
+        .producto .nombre { font-weight: 700; }
+        .producto .precio { color: var(--gris); font-size: 14px; margin-top: 2px; }
+        .contador { display: flex; align-items: center; gap: 4px; }
+        .contador button { width: 46px; height: 46px; border-radius: 12px; font-size: 26px; font-weight: 700; line-height: 1; }
+        .contador .menos { background: var(--fondo); }
+        .contador .mas { background: var(--naranja); color: #fff; }
+        .contador output { min-width: 28px; text-align: center; font-size: 19px; font-weight: 800; }
+
+        .pie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 14px;
+               padding-bottom: max(12px, env(safe-area-inset-bottom)); background: #fff;
+               box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
+        .pie .btn-grande { display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+                           max-width: 612px; margin: 0 auto; }
+
+        /* Hoja de resumen */
+        .fondo-modal { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; }
+        .hoja { width: 100%; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 20px 20px 0 0;
+                padding: 18px 16px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+        .hoja h3 { margin: 0 0 4px; font-size: 20px; }
+        .hoja .sub { color: var(--gris); margin: 0 0 8px; }
+        .linea { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+        .linea .fila { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+        .linea .nota { color: var(--naranja-osc); font-size: 14px; margin-top: 4px; }
+        .linea input { width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border: 1.5px solid var(--linea);
+                       border-radius: 10px; font-size: 15px; }
+        .linea input:focus { outline: none; border-color: var(--naranja); }
+        .total { display: flex; justify-content: space-between; font-size: 21px; font-weight: 800; margin: 16px 0 6px; }
+        .aclaracion { color: var(--gris); font-size: 13px; margin: 0 0 14px; }
+
+        /* Detalle */
+        .tarjeta { background: #fff; border-radius: 16px; padding: 4px 16px 16px; }
+
+        .aviso { position: fixed; left: 16px; right: 16px; top: 76px; z-index: 30; padding: 14px 16px; border-radius: 12px;
+                 background: var(--texto); color: #fff; font-weight: 700; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+    </style>
+</head>
+<body>
+    <header class="barra">
+        <button id="btnAtras" class="btn-barra oculto" type="button" aria-label="Atrás" style="font-size:28px;line-height:1">‹</button>
+        <img src="logo.png" alt="">
+        <h1 id="titulo">Comandas Mr. Rich</h1>
+    </header>
+
+    <main>
+        <!-- Inicio: lista de comandas -->
+        <section id="vInicio">
+            <button id="btnNuevo" class="btn-grande" type="button">+ Nuevo pedido</button>
+            <div class="pestanas" role="tablist">
+                <button class="pestana activa" data-filtro="Pendiente" type="button">Pendientes</button>
+                <button class="pestana" data-filtro="Entregado" type="button">Entregados</button>
+            </div>
+            <div id="listaComandas"></div>
+            <button id="btnLimpiar" class="btn-sec btn-peligro oculto" type="button">Borrar pedidos entregados</button>
+        </section>
+
+        <!-- Elegir mesa -->
+        <section id="vMesas" class="oculto">
+            <p class="subtitulo">¿Para qué mesa es el pedido?</p>
+            <div id="mesas" class="mesas"></div>
+            <button id="btnLlevar" class="para-llevar" type="button">Pedido para llevar</button>
+        </section>
+
+        <!-- Productos -->
+        <section id="vProductos" class="oculto">
+            <nav id="categorias" class="categorias" aria-label="Categorías"></nav>
+            <div id="productos"></div>
+        </section>
+
+        <!-- Detalle de una comanda guardada -->
+        <section id="vDetalle" class="oculto">
+            <div class="tarjeta">
+                <div id="detalleLineas"></div>
+                <div class="total"><span>Total</span><span id="detalleTotal">$0</span></div>
+                <p class="aclaracion">Valor de referencia según la carta. El cobro se hace en caja.</p>
+            </div>
+            <button id="btnEntregado" class="btn-grande btn-verde" type="button" style="margin-top:14px">Marcar como entregado</button>
+            <button id="btnAgregar" class="btn-sec" type="button">Agregar o cambiar productos</button>
+            <button id="btnEliminar" class="btn-sec btn-peligro" type="button">Eliminar pedido</button>
+        </section>
+    </main>
+
+    <footer id="pie" class="pie oculto">
+        <button id="btnResumen" class="btn-grande" type="button"><span id="pieCant">Ver pedido</span><span id="pieTotal">$0</span></button>
+    </footer>
+
+    <div id="modal" class="fondo-modal oculto" role="dialog" aria-modal="true" aria-labelledby="resTitulo">
+        <div class="hoja">
+            <h3 id="resTitulo">Revisar pedido</h3>
+            <p id="resSub" class="sub"></p>
+            <div id="resLineas"></div>
+            <div class="total"><span>Total</span><span id="resTotal">$0</span></div>
+            <p class="aclaracion">Se guarda solo en este celular. No se envía a cocina ni a caja.</p>
+            <button id="btnGuardar" class="btn-grande" type="button">Guardar pedido</button>
+            <button id="btnSeguir" class="btn-sec" type="button">Seguir agregando</button>
+        </div>
+    </div>
+
+    <div id="aviso" class="aviso oculto" role="status"></div>
+
+    <script src="menu.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
